@@ -12,6 +12,7 @@ const links = [
   { href: "/search", label: "search for a student", icon: Search },
   { href: "/trending", label: "trending profiles", icon: TrendingUp },
   { href: "/all-posts", label: "all posts" },
+  { href: "/about", label: "about" },
 ];
 
 export function SiteHeader() {
