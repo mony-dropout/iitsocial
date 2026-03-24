@@ -98,7 +98,7 @@ export function StudentPickerModal({ isOpen, excludeEntryNumber, filterOptions, 
           <button
             type="button"
             onClick={() => setQuery((current) => current)}
-            className="rounded-[1.25rem] bg-[--foreground] px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white"
+            className="rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)]"
           >
             GO
           </button>

@@ -12,7 +12,7 @@ export default async function NotificationsPage() {
         <div className="rounded-[2rem] border border-[--line] bg-white/85 p-8 text-center shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <h1 className="font-display text-5xl text-[--foreground]">Notifications</h1>
           <p className="mt-4 text-base leading-7 text-[--muted]">login to view your notifications.</p>
-          <OpenAuthButton className="mt-6 rounded-full bg-[--foreground] px-5 py-3 text-sm font-semibold text-white">
+          <OpenAuthButton className="mt-6 rounded-full border border-[--gold] bg-[--gold] px-5 py-3 text-sm font-semibold text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)]">
             LOGIN/SIGN UP
           </OpenAuthButton>
         </div>

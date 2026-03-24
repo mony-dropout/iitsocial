@@ -39,7 +39,7 @@ export default async function AllPostsPage({
               type="submit"
               name="sort"
               value="newest"
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${sort === "newest" ? "bg-[--foreground] text-white" : "border border-[--line] bg-[--card] text-[--foreground]"}`}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ${sort === "newest" ? "border border-[--gold] bg-[--gold] text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)]" : "border border-[color:rgba(201,168,94,0.26)] bg-[--card] text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.08)]"}`}
             >
               newest
             </button>
@@ -47,7 +47,7 @@ export default async function AllPostsPage({
               type="submit"
               name="sort"
               value="comments"
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${sort === "comments" ? "bg-[--foreground] text-white" : "border border-[--line] bg-[--card] text-[--foreground]"}`}
+              className={`rounded-full px-4 py-2 text-sm font-semibold ${sort === "comments" ? "border border-[--gold] bg-[--gold] text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)]" : "border border-[color:rgba(201,168,94,0.26)] bg-[--card] text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.08)]"}`}
             >
               #comments
             </button>
@@ -82,7 +82,10 @@ export default async function AllPostsPage({
               ))}
             </select>
             <input type="hidden" name="sort" value={sort} />
-            <button type="submit" className="rounded-full bg-[--foreground] px-4 py-3 text-sm font-semibold text-white">
+            <button
+              type="submit"
+              className="rounded-full border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)]"
+            >
               apply filters
             </button>
           </form>

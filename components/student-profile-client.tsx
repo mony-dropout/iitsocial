@@ -115,7 +115,7 @@ function CommentNode({
               <button
                 type="submit"
                 disabled={pending}
-                className="rounded-full bg-[--foreground] px-4 py-2 text-sm font-semibold text-white"
+                className="rounded-full border border-[--gold] bg-[--gold] px-4 py-2 text-sm font-semibold text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)]"
               >
                 {pending ? "posting..." : "post reply"}
               </button>
@@ -391,7 +391,11 @@ export function StudentProfileClient({
                 />
                 <input name="images" type="file" accept="image/*" multiple className="block w-full text-sm text-[--muted]" />
                 <div className="flex flex-wrap items-center gap-3">
-                  <button type="submit" disabled={isPending} className="rounded-full bg-[--foreground] px-5 py-2.5 text-sm font-semibold text-white">
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="rounded-full border border-[--gold] bg-[--gold] px-5 py-2.5 text-sm font-semibold text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)]"
+                  >
                     {isPending ? "posting..." : "post comment"}
                   </button>
                   <button
@@ -470,7 +474,7 @@ export function StudentProfileClient({
             <button
               type="button"
               onClick={() => void handleOpenGalleryUploader()}
-              className="mt-5 inline-flex items-center gap-3 rounded-full border border-[--line] bg-[--card] px-5 py-3 text-sm font-semibold text-[--foreground] transition hover:border-[--gold]"
+              className="mt-5 inline-flex items-center gap-3 rounded-full border border-[color:rgba(201,168,94,0.36)] bg-white/90 px-5 py-3 text-sm font-semibold text-[--foreground] shadow-[0_12px_24px_rgba(201,168,94,0.14)] transition hover:border-[--gold]"
             >
               <ImagePlus className="h-4 w-4" />
               add images

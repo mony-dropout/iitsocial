@@ -41,7 +41,7 @@ export default async function SearchPage({
             />
             <button
               type="submit"
-              className="rounded-[1.7rem] bg-[--foreground] px-5 py-5 text-2xl font-semibold uppercase tracking-[0.18em] text-white"
+              className="rounded-[1.7rem] border border-[--gold] bg-[--gold] px-5 py-5 text-2xl font-semibold uppercase tracking-[0.18em] text-black shadow-[0_16px_30px_rgba(201,168,94,0.28)]"
             >
               GO
             </button>

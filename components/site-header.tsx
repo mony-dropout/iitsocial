@@ -27,7 +27,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-[--line] bg-white/80 shadow-sm"
+              className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-[color:rgba(201,168,94,0.42)] bg-white/90 shadow-[0_12px_24px_rgba(201,168,94,0.18)]"
               aria-label="Open navigation"
             >
               <Image src="/logo.png" alt="IITSocial logo" width={42} height={42} className="h-9 w-9 rounded-xl object-cover" />
@@ -43,8 +43,8 @@ export function SiteHeader() {
                   href={link.href}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                     active
-                      ? "bg-[--foreground] text-white shadow-sm"
-                      : "text-[--foreground] hover:bg-white/80"
+                      ? "border border-[--gold] bg-[--gold] text-black shadow-[0_12px_24px_rgba(201,168,94,0.28)]"
+                      : "border border-[color:rgba(201,168,94,0.26)] bg-white/85 text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.1)] hover:border-[--gold]"
                   }`}
                 >
                   {link.label}
@@ -58,7 +58,7 @@ export function SiteHeader() {
               <>
                 <Link
                   href="/notifications"
-                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[--line] bg-white/85 text-[--foreground] transition hover:border-[--gold]"
+                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[color:rgba(201,168,94,0.34)] bg-white/90 text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.12)] transition hover:border-[--gold]"
                   aria-label="Notifications"
                 >
                   <Bell className="h-5 w-5" />
@@ -70,7 +70,7 @@ export function SiteHeader() {
                 </Link>
                 <Link
                   href={`/u/${user.username}`}
-                  className="rounded-full border border-[--line] bg-white/85 px-4 py-2 text-sm font-semibold text-[--foreground] transition hover:border-[--gold]"
+                  className="rounded-full border border-[color:rgba(201,168,94,0.34)] bg-white/90 px-4 py-2 text-sm font-semibold text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.12)] transition hover:border-[--gold]"
                 >
                   {user.username}
                 </Link>
@@ -79,7 +79,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => void openAuthModal("signup")}
-                className="rounded-full border border-[--line] bg-white/85 px-4 py-2 text-sm font-semibold uppercase tracking-[0.12em] text-[--foreground] transition hover:border-[--gold]"
+                className="rounded-full border border-[color:rgba(201,168,94,0.42)] bg-white/90 px-4 py-2 text-sm font-semibold uppercase tracking-[0.12em] text-[--foreground] shadow-[0_12px_24px_rgba(201,168,94,0.18)] transition hover:border-[--gold]"
               >
                 LOGIN/SIGN UP
               </button>
@@ -95,7 +95,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-3 rounded-full border border-[--line] bg-white/85 px-3 py-2"
+                className="flex items-center gap-3 rounded-full border border-[color:rgba(201,168,94,0.34)] bg-white/90 px-3 py-2 shadow-[0_10px_22px_rgba(201,168,94,0.12)]"
               >
                 <Image src="/logo.png" alt="IITSocial logo" width={36} height={36} className="h-9 w-9 rounded-xl object-cover" />
                 <span className="font-semibold text-[--foreground]">menu</span>
@@ -116,7 +116,7 @@ export function SiteHeader() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-[1.3rem] border border-[--line] bg-white/80 px-4 py-4 text-lg font-semibold text-[--foreground]"
+                  className="block rounded-[1.3rem] border border-[color:rgba(201,168,94,0.3)] bg-white/90 px-4 py-4 text-lg font-semibold text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.1)]"
                 >
                   {link.label}
                 </Link>
@@ -127,14 +127,14 @@ export function SiteHeader() {
                   <Link
                     href={`/u/${user.username}`}
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-[1.3rem] border border-[--line] bg-white/80 px-4 py-4 text-lg font-semibold text-[--foreground]"
+                    className="block rounded-[1.3rem] border border-[color:rgba(201,168,94,0.3)] bg-white/90 px-4 py-4 text-lg font-semibold text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.1)]"
                   >
                     {user.username}
                   </Link>
                   <Link
                     href="/notifications"
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-[1.3rem] border border-[--line] bg-white/80 px-4 py-4 text-lg font-semibold text-[--foreground]"
+                    className="flex items-center justify-between rounded-[1.3rem] border border-[color:rgba(201,168,94,0.3)] bg-white/90 px-4 py-4 text-lg font-semibold text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.1)]"
                   >
                     <span>notifications</span>
                     <span className="inline-flex items-center gap-2">
@@ -148,7 +148,7 @@ export function SiteHeader() {
                       setMobileOpen(false);
                       void logout();
                     }}
-                    className="flex w-full items-center justify-between rounded-[1.3rem] border border-[--line] bg-white/80 px-4 py-4 text-left text-lg font-semibold text-[--foreground]"
+                    className="flex w-full items-center justify-between rounded-[1.3rem] border border-[color:rgba(201,168,94,0.3)] bg-white/90 px-4 py-4 text-left text-lg font-semibold text-[--foreground] shadow-[0_10px_22px_rgba(201,168,94,0.1)]"
                   >
                     <span>logout</span>
                     <LogOut className="h-5 w-5" />
@@ -161,7 +161,7 @@ export function SiteHeader() {
                     setMobileOpen(false);
                     void openAuthModal("signup");
                   }}
-                  className="w-full rounded-[1.3rem] border border-[--line] bg-white/80 px-4 py-4 text-left text-lg font-semibold text-[--foreground]"
+                  className="w-full rounded-[1.3rem] border border-[color:rgba(201,168,94,0.34)] bg-white/90 px-4 py-4 text-left text-lg font-semibold text-[--foreground] shadow-[0_12px_24px_rgba(201,168,94,0.16)]"
                 >
                   LOGIN/SIGN UP
                 </button>

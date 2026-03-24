@@ -165,7 +165,7 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
             <button
               type="button"
               onClick={() => setFiltersOpen((current) => !current)}
-              className="inline-flex items-center gap-3 rounded-full border border-[--line] bg-white/90 px-5 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-[--foreground] shadow-sm transition hover:border-[--gold]"
+              className="inline-flex items-center gap-3 rounded-full border border-[color:rgba(201,168,94,0.42)] bg-white/95 px-5 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-[--foreground] shadow-[0_12px_24px_rgba(201,168,94,0.18)] transition hover:border-[--gold]"
             >
               <SlidersHorizontal className="h-4 w-4" />
               FILTER YOUR FEED

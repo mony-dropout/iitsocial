@@ -114,7 +114,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
               }}
               className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                 tab === currentTab
-                  ? "bg-[--foreground] text-white"
+                  ? "border border-[--gold] bg-[--gold] text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)]"
                   : "text-[--muted] hover:text-[--foreground]"
               }`}
             >
@@ -148,7 +148,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-[1.25rem] bg-[--foreground] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)] transition hover:bg-[#d8b46a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "creating..." : "create anonymous account"}
             </button>
@@ -179,7 +179,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-[1.25rem] bg-[--foreground] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)] transition hover:bg-[#d8b46a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "logging in..." : "login"}
             </button>
