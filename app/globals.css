@@ -1,26 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef2f7;
+  --foreground: #16181d;
+  --muted: #5c6470;
+  --line: rgba(132, 146, 166, 0.28);
+  --card: rgba(245, 247, 251, 0.78);
+  --card-strong: rgba(236, 240, 247, 0.9);
+  --glass: rgba(238, 242, 247, 0.82);
+  --gold: #c9a85e;
+  --gold-deep: #8a6a26;
+  --gold-soft: rgba(201, 168, 94, 0.16);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.94), transparent 38%),
+    linear-gradient(180deg, #f7f9fc 0%, #edf1f6 45%, #e7ebf1 100%);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), sans-serif;
+}
+
+::selection {
+  background: rgba(201, 168, 94, 0.24);
+}
+
+.font-display {
+  font-family: var(--font-display), serif;
+}
+
+a,
+button {
+  outline-color: var(--gold);
+}
+
+input,
+textarea,
+select {
+  font: inherit;
 }
