@@ -32,7 +32,7 @@ export default function ContactPage() {
                 or write about me on{" "}
                 <Link href="/student/2024BB10359" className="font-semibold text-[--gold-deep] underline underline-offset-6">
                   myprofile
-                </Link>
+                </Link> on this site lmao
               </p>
             </div>
           </div>

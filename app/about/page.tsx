@@ -37,26 +37,26 @@ export default function AboutPage() {
             </h1>
 
             <div className="space-y-4 text-2xl leading-tight text-[--foreground] md:text-4xl">
-              <p>There is so much interesting stuff in college</p>
-              <p>This is THE place to discuss it all</p>
-              <p>disucss very very very</p>
+              <p>There is so much spicy gossip in college</p>
+              <p>This is THE place to spill it all</p>
+              <p>disucss drama, gossip, rumors</p>
               <p>or ANYTHING about ANYONE</p>
             </div>
 
             <div className="rounded-[2rem] border border-[color:rgba(201,168,94,0.32)] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.96),_rgba(239,243,249,0.9))] px-5 py-6 shadow-[0_18px_36px_rgba(201,168,94,0.12)]">
               <div className="space-y-3 text-xl leading-relaxed text-[--foreground] md:text-3xl">
                 <p>
-                  Find people with “<GoldLink href="/search">SEARCH</GoldLink>”
+                  Find people with <GoldLink href="/search">SEARCH</GoldLink>
                 </p>
                 <p>Write and read about them</p>
                 <p>
-                  Read the newest “<GoldLink href="/">FEED</GoldLink>”
+                  Read the newest <GoldLink href="/">FEED</GoldLink>
                 </p>
                 <p>
-                  or see the “<GoldLink href="/trending">TRENDING PROFILES</GoldLink>”
+                  or see the <GoldLink href="/trending">TRENDING PROFILES</GoldLink>
                 </p>
                 <p>
-                  or see “<GoldLink href="/all-posts">ALL POSTS</GoldLink>” with your filters
+                  or see <GoldLink href="/all-posts">ALL POSTS</GoldLink> with your filters
                 </p>
                 <p>iitsocial.com is the place for it all :)</p>
               </div>

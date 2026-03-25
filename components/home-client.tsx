@@ -153,10 +153,20 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
             </div>
             <div className="rounded-[1.8rem] border border-[--line] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.95),_rgba(214,221,232,0.75))] px-6 py-7">
               <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[--muted]">
-                Our entire college social life put online
+                Our entire college social life put online 
+                
               </p>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[--muted]">
+                write drama, rumors, gossip, confessions
+                
+              </p>
+              <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[--muted]">
+                or anything about anyone. read and spill the latest tea
+                
+              </p>
+              
               <h1 className="mt-3 max-w-4xl font-display text-4xl leading-tight text-[--foreground] md:text-6xl">
-                write positive stories about friends
+                make IITD spicy 
               </h1>
             </div>
           </div>

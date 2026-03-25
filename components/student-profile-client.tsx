@@ -431,7 +431,7 @@ export function StudentProfileClient({
                 ))
               ) : (
                 <p className="rounded-[1.5rem] border border-[--line] bg-[--card] px-5 py-6 text-base text-[--muted]">
-                  no comments yet. write something kind, interesting, or a little dramatic.
+                  no comments yet. write some rumors, or gossip, or anything you want to!
                 </p>
               )}
             </div>
