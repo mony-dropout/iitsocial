@@ -161,7 +161,7 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
                 
               </p>
               <p className="text-sm font-semibold uppercase tracking-[0.28em] text-[--muted]">
-                or anything about anyone. read and spill the latest tea
+                read and spill the latest tea
                 
               </p>
               
