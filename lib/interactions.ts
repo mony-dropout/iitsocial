@@ -1,6 +1,5 @@
 import { Prisma, InteractionType } from "@prisma/client";
-import { emailService } from "@/lib/email/service";
-import { getIitdEmailFromEntryNumber } from "@/lib/kerberos";
+import { queueEmailNotificationsForInteraction } from "@/lib/email/outbox";
 
 type Tx = Prisma.TransactionClient;
 
@@ -56,10 +55,12 @@ export async function createInteraction(tx: Tx, input: InteractionInput) {
     actorUserId: input.actorUserId ?? null,
   });
 
-  void getIitdEmailFromEntryNumber(input.studentEntryNumber);
-  void emailService.sendProfileInteractionEmail({
+  await queueEmailNotificationsForInteraction(tx, {
+    interactionId: interaction.id,
+    studentId: input.studentId,
     studentEntryNumber: input.studentEntryNumber,
-    interactionType: input.type,
+    type: input.type,
+    profileRelationId: input.profileRelationId ?? null,
   });
 
   return interaction;

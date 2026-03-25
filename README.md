@@ -17,12 +17,14 @@ IITSocial is a Next.js + Prisma + SQLite social app for IIT Delhi. Student profi
 ## Routes
 
 - `/`
+- `/about`
 - `/search`
 - `/trending`
 - `/all-posts`
 - `/student/[entryNumber]`
 - `/u/[username]`
 - `/notifications`
+- `/contact`
 
 ## Local setup
 
@@ -58,10 +60,14 @@ npm run seed
 npm run dev
 ```
 
-The default database URL is stored in `.env` and `.env.example`:
+The default database URL and optional email settings are stored in `.env` and `.env.example`:
 
 ```env
 DATABASE_URL="file:./dev.db"
+APP_BASE_URL="https://iitsocial.com"
+RESEND_API_KEY=""
+EMAIL_FROM="IITSocial <notify@notify.iitsocial.com>"
+EMAIL_FLUSH_SECRET=""
 ```
 
 Because the schema lives in `prisma/schema.prisma`, SQLite will be created at:
@@ -92,12 +98,37 @@ Suggested flow:
 1. Clone the repo on the server.
 2. Copy `.env.example` to `.env` if needed.
 3. Run `npm install`.
-4. Run `npx prisma migrate deploy` or `npx prisma migrate dev` for a single-node setup.
+4. Apply the Prisma migrations. If Prisma migrate is flaky in your environment, the SQL migrations in `prisma/migrations/*/migration.sql` can be applied directly with SQLite.
 5. Run `npm run seed` the first time you import `full.csv`.
 6. Run `npm run build`.
 7. Run `npm run start`.
 
 If you use `systemd`, run the app from the project root so Prisma and the uploads directory resolve correctly.
+
+## Email notifications
+
+Transactional profile email notifications are implemented with a SQLite-backed outbox:
+
+- interactions create the DB rows first
+- email jobs are queued in the same successful transaction
+- sending happens best-effort after the request completes
+- failures are logged and retried with backoff
+
+For production, set:
+
+```env
+APP_BASE_URL="https://iitsocial.com"
+RESEND_API_KEY="re_xxxxx"
+EMAIL_FROM="IITSocial <notify@notify.iitsocial.com>"
+EMAIL_FLUSH_SECRET="replace-with-a-long-random-string"
+```
+
+The app will try to flush queued emails immediately after comments, relation adds, and profile image uploads. For extra reliability on a VM, also run a cron job every 5 minutes:
+
+```bash
+curl -fsS -X POST http://127.0.0.1:3000/api/internal/email/flush \
+  -H "Authorization: Bearer YOUR_EMAIL_FLUSH_SECRET"
+```
 
 ## Upload storage
 
@@ -144,6 +175,7 @@ The seed script:
 - Password inputs are intentionally plaintext in the UI because that was a hard product requirement, but passwords are still hashed with bcrypt before storage.
 - Sessions use secure httpOnly cookies and a Prisma-backed `Session` table.
 - Notifications are created whenever someone interacts on a profile where a user has commented before.
+- Email notifications are sent best-effort to IITD kerberos inboxes for profile interactions and relation tags.
 
 ## Useful commands
 

@@ -1,4 +1,5 @@
 import { createInteraction } from "@/lib/interactions";
+import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { prisma } from "@/lib/prisma";
 import { deleteUploadedFiles, saveUploadedImage } from "@/lib/uploads";
 import { commentSchema, validateFiles } from "@/lib/validation";
@@ -125,6 +126,7 @@ export async function POST(request: Request) {
         return comment;
       });
 
+      triggerEmailNotificationFlush();
       return NextResponse.json({ ok: true, commentId: result.id });
     } catch (error) {
       await deleteUploadedFiles(storedFiles.map((file) => file.filePath));

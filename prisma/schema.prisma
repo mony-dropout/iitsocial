@@ -27,6 +27,18 @@ enum InteractionType {
   RELATION_ADD
 }
 
+enum EmailNotificationKind {
+  PROFILE_INTERACTION
+  TAGGED_ON_OTHER_PROFILE
+}
+
+enum EmailNotificationStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
 model Student {
   id                  String            @id @default(cuid())
   entryNumber         String            @unique
@@ -46,6 +58,7 @@ model Student {
   interactions        Interaction[]
   profileRelations    ProfileRelation[] @relation("ProfileStudentRelations")
   targetedByRelations ProfileRelation[] @relation("ProfileTargetRelations")
+  emailNotifications  EmailNotification[] @relation("EmailRecipientStudent")
 
   @@index([nameSearch])
   @@index([entryYear])
@@ -178,6 +191,7 @@ model Interaction {
   profileImage      ProfileImage?    @relation(fields: [profileImageId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   profileRelation   ProfileRelation? @relation(fields: [profileRelationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   notifications     Notification[]
+  emailNotifications EmailNotification[]
 
   @@index([studentId, createdAt])
   @@index([actorUserId, createdAt])
@@ -196,4 +210,32 @@ model Notification {
   @@unique([userId, interactionId])
   @@index([userId, isRead, createdAt])
   @@index([interactionId])
+}
+
+model EmailNotification {
+  id               String                  @id @default(cuid())
+  kind             EmailNotificationKind
+  status           EmailNotificationStatus @default(PENDING)
+  dedupeKey        String                  @unique
+  interactionId    String
+  recipientStudentId String
+  toEmail          String
+  subject          String
+  textBody         String
+  htmlBody         String?
+  providerMessageId String?
+  attempts         Int                     @default(0)
+  lastError        String?
+  nextAttemptAt    DateTime?               @default(now())
+  lockedAt         DateTime?
+  sentAt           DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  interaction      Interaction             @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  recipientStudent Student                 @relation("EmailRecipientStudent", fields: [recipientStudentId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([recipientStudentId, createdAt])
+  @@index([interactionId])
+  @@index([lockedAt])
 }

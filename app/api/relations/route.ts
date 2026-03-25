@@ -1,4 +1,5 @@
 import { requireViewer } from "@/lib/auth/session";
+import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { createInteraction } from "@/lib/interactions";
 import { prisma } from "@/lib/prisma";
 import { relationSchema } from "@/lib/validation";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
         return created;
       });
 
+      triggerEmailNotificationFlush();
       return NextResponse.json({ ok: true, relationId: relation.id });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

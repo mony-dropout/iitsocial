@@ -1,5 +1,6 @@
 import { PROFILE_UPLOAD_LIMIT } from "@/lib/constants";
 import { requireViewer } from "@/lib/auth/session";
+import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { createInteraction } from "@/lib/interactions";
 import { prisma } from "@/lib/prisma";
 import { deleteUploadedFiles, saveUploadedImage } from "@/lib/uploads";
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
         }
       });
 
+      triggerEmailNotificationFlush();
       return NextResponse.json({ ok: true });
     } catch (error) {
       await deleteUploadedFiles(storedFiles.map((file) => file.filePath));
