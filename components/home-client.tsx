@@ -180,9 +180,12 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
               <SlidersHorizontal className="h-4 w-4" />
               FILTER YOUR FEED
             </button>
-            <div className="rounded-full border border-[--line] bg-white/90 px-4 py-2 text-sm font-medium text-[--muted]">
-              newest posts
-            </div>
+            <Link
+              href="/search"
+              className="rounded-full border border-[--line] bg-white/90 px-4 py-2 text-sm font-medium text-[--muted] transition hover:border-[--gold] hover:text-[--foreground]"
+            >
+              make new post
+            </Link>
           </div>
 
           {filtersOpen ? (
