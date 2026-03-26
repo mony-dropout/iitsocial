@@ -92,17 +92,8 @@ export async function destroySession() {
 }
 
 export async function getNextUsername() {
-  const users = await prisma.anonymousUser.findMany({
-    select: {
-      username: true,
-    },
-  });
-
-  const maxValue = users.reduce((highest, user) => {
-    const match = user.username.match(/^user(\d+)$/);
-    const current = match ? Number.parseInt(match[1], 10) : 0;
-    return Math.max(highest, current);
-  }, 0);
-
-  return `user${maxValue + 1}`;
+  // Anonymous usernames are append-only userN values, so count + 1 is sufficient
+  // and much cheaper than loading every username on hot paths.
+  const count = await prisma.anonymousUser.count();
+  return `user${count + 1}`;
 }

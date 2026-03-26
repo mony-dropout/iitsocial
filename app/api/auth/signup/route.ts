@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 25; attempt += 1) {
     const username = await getNextUsername();
 
     try {
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ user, unreadCount: 0 });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        await new Promise((resolve) => setTimeout(resolve, 10 + attempt * 10));
         continue;
       }
       throw error;

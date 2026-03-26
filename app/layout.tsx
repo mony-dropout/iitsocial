@@ -1,7 +1,7 @@
 import { AppShellProvider } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { Footer } from "@/components/footer";
-import { getCurrentViewer, getNextUsername } from "@/lib/auth/session";
+import { getCurrentViewer } from "@/lib/auth/session";
 import { getUnreadNotificationCount } from "@/lib/queries";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
@@ -32,16 +32,15 @@ export default async function RootLayout({
 }>) {
   const viewer = await getCurrentViewer();
   const unreadCount = viewer ? await getUnreadNotificationCount(viewer.id) : 0;
-  const nextUsername = viewer ? null : await getNextUsername();
 
   return (
     <html lang="en" className={`${sans.variable} ${display.variable} h-full antialiased`}>
       <body className="min-h-full">
         <AppShellProvider
-          key={`${viewer?.id ?? "guest"}:${unreadCount}:${nextUsername ?? "none"}`}
+          key={`${viewer?.id ?? "guest"}:${unreadCount}`}
           initialUser={viewer}
           initialUnreadCount={unreadCount}
-          initialNextUsername={nextUsername}
+          initialNextUsername={null}
         >
           <div className="flex min-h-full flex-col">
             <SiteHeader />
