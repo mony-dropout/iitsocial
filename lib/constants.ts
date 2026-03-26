@@ -13,7 +13,7 @@ export const RELATION_LABELS = {
   HAS_DATED: "has dated",
   CRUSHING_ON: "crushing on",
   CRUSHED_ON_BY: "crushed on by",
-  COMPETITORS: "competitors",
+  COMPETITORS: "haters",
 } as const;
 
 export const HOME_EMPTY_TEXT =
