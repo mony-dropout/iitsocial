@@ -123,6 +123,7 @@ function matchesSelection(item: FeedItem, selection: SelectionState) {
 export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOptions: FilterOptions }) {
   const [selection, setSelection] = useState<SelectionState>({ year: [], hostel: [], branch: [] });
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [feedType, setFeedType] = useState<"full" | "comments">("full");
 
   const normalizedOptions = useMemo(
     () => ({
@@ -134,8 +135,18 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
   );
 
   const visibleFeed = useMemo(() => {
-    return feed.filter((item) => matchesSelection(item, selection));
-  }, [feed, selection]);
+    return feed.filter((item) => {
+      if (!matchesSelection(item, selection)) {
+        return false;
+      }
+
+      if (feedType === "comments") {
+        return item.type === "COMMENT" || item.type === "REPLY";
+      }
+
+      return true;
+    });
+  }, [feed, selection, feedType]);
 
   return (
     <section className="mx-auto flex w-full max-w-[1600px] flex-1 gap-8 px-4 pb-10 pt-6 lg:h-[calc(100vh-81px)] lg:overflow-hidden lg:px-8">
@@ -180,12 +191,25 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
               <SlidersHorizontal className="h-4 w-4" />
               FILTER YOUR FEED
             </button>
-            <Link
-              href="/search"
-              className="rounded-full border border-[--line] bg-white/90 px-4 py-2 text-sm font-medium text-[--muted] transition hover:border-[--gold] hover:text-[--foreground]"
-            >
-              make new post
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="rounded-[1.4rem] border border-[--line] bg-white/90 px-4 py-2 shadow-[0_10px_22px_rgba(15,23,42,0.06)]">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[--muted]">feed type</span>
+                <select
+                  value={feedType}
+                  onChange={(event) => setFeedType(event.target.value === "comments" ? "comments" : "full")}
+                  className="mt-1 bg-transparent text-sm font-medium text-[--foreground] outline-none"
+                >
+                  <option value="comments">cmnts only</option>
+                  <option value="full">full feed</option>
+                </select>
+              </label>
+              <Link
+                href="/search"
+                className="rounded-full border border-[--line] bg-white/90 px-4 py-2 text-sm font-medium text-[--muted] transition hover:border-[--gold] hover:text-[--foreground]"
+              >
+                make new post
+              </Link>
+            </div>
           </div>
 
           {filtersOpen ? (
