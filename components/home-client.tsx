@@ -179,6 +179,13 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
               <h1 className="mt-3 max-w-4xl font-display text-4xl leading-tight text-[--foreground] md:text-6xl">
                 make IITD spicy 
               </h1>
+              <p className="mt-4 text-sm font-medium text-[--muted] md:text-base">
+                if any comment crosses the line, just{" "}
+                <Link href="/contact" className="underline decoration-[--gold] underline-offset-4 hover:text-[--foreground]">
+                  contact
+                </Link>
+                {" "}me. love u mwah
+              </p>
             </div>
           </div>
 
