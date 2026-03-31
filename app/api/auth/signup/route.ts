@@ -1,6 +1,6 @@
 import { createSession, getNextUsername } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
-import { verifyTurnstileToken } from "@/lib/turnstile";
+import { getRequestRemoteIp, verifyTurnstileToken } from "@/lib/turnstile";
 import { signupSchema } from "@/lib/validation";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcrypt";
@@ -14,14 +14,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "invalid signup payload" }, { status: 400 });
   }
 
-  const remoteIp =
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    null;
-
   const verification = await verifyTurnstileToken({
     token: parsed.data.turnstileToken,
-    remoteIp,
+    remoteIp: getRequestRemoteIp(request),
     expectedAction: "signup",
   });
 

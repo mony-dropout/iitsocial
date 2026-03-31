@@ -1,6 +1,7 @@
 import { createInteraction } from "@/lib/interactions";
 import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { prisma } from "@/lib/prisma";
+import { getRequestRemoteIp, verifyTurnstileToken } from "@/lib/turnstile";
 import { deleteUploadedFiles, saveUploadedImage } from "@/lib/uploads";
 import { commentSchema, validateFiles } from "@/lib/validation";
 import { InteractionType } from "@prisma/client";
@@ -23,10 +24,21 @@ export async function POST(request: Request) {
       parentId: formData.get("parentId") ? String(formData.get("parentId")) : null,
       body: String(formData.get("body") ?? ""),
       imageCount: files.length,
+      turnstileToken: String(formData.get("turnstileToken") ?? ""),
     });
 
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "invalid comment payload" }, { status: 400 });
+    }
+
+    const verification = await verifyTurnstileToken({
+      token: parsed.data.turnstileToken,
+      remoteIp: getRequestRemoteIp(request),
+      expectedAction: parsed.data.parentId ? "reply" : "comment",
+    });
+
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.error }, { status: 400 });
     }
 
     const student = await prisma.student.findUnique({

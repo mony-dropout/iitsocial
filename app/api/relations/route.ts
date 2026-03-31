@@ -2,6 +2,7 @@ import { requireViewer } from "@/lib/auth/session";
 import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { createInteraction } from "@/lib/interactions";
 import { prisma } from "@/lib/prisma";
+import { getRequestRemoteIp, verifyTurnstileToken } from "@/lib/turnstile";
 import { relationSchema } from "@/lib/validation";
 import { Prisma, InteractionType } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -14,6 +15,16 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "invalid relation payload" }, { status: 400 });
+    }
+
+    const verification = await verifyTurnstileToken({
+      token: parsed.data.turnstileToken,
+      remoteIp: getRequestRemoteIp(request),
+      expectedAction: "relation",
+    });
+
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.error }, { status: 400 });
     }
 
     if (parsed.data.studentId === parsed.data.targetStudentId) {

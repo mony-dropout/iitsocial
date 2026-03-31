@@ -3,6 +3,7 @@ import { requireViewer } from "@/lib/auth/session";
 import { triggerEmailNotificationFlush } from "@/lib/email/outbox";
 import { createInteraction } from "@/lib/interactions";
 import { prisma } from "@/lib/prisma";
+import { getRequestRemoteIp, verifyTurnstileToken } from "@/lib/turnstile";
 import { deleteUploadedFiles, saveUploadedImage } from "@/lib/uploads";
 import { profileImageUploadSchema, validateFiles } from "@/lib/validation";
 import { InteractionType } from "@prisma/client";
@@ -21,10 +22,21 @@ export async function POST(request: Request) {
     const parsed = profileImageUploadSchema.safeParse({
       studentId: String(formData.get("studentId") ?? ""),
       imageCount: files.length,
+      turnstileToken: String(formData.get("turnstileToken") ?? ""),
     });
 
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "invalid image payload" }, { status: 400 });
+    }
+
+    const verification = await verifyTurnstileToken({
+      token: parsed.data.turnstileToken,
+      remoteIp: getRequestRemoteIp(request),
+      expectedAction: "profile_image",
+    });
+
+    if (!verification.ok) {
+      return NextResponse.json({ error: verification.error }, { status: 400 });
     }
 
     const student = await prisma.student.findUnique({

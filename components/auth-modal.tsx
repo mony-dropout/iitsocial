@@ -1,28 +1,8 @@
 "use client";
 
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
-import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (
-        container: HTMLElement,
-        options: {
-          sitekey: string;
-          action?: string;
-          theme?: "light" | "dark" | "auto";
-          callback?: (token: string) => void;
-          "expired-callback"?: () => void;
-          "error-callback"?: () => void;
-        },
-      ) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId?: string) => void;
-    };
-  }
-}
+import { useEffect, useState } from "react";
 
 type AuthModalProps = {
   isOpen: boolean;
@@ -40,46 +20,15 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
   const [loginPassword, setLoginPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [turnstileReady, setTurnstileReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
-  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
-  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   useEffect(() => {
     if (!isOpen || tab !== "signup") {
       setTurnstileToken("");
-      if (window.turnstile && turnstileWidgetIdRef.current) {
-        window.turnstile.remove(turnstileWidgetIdRef.current);
-        turnstileWidgetIdRef.current = null;
-      }
+      setTurnstileResetKey((current) => current + 1);
     }
   }, [isOpen, tab]);
-
-  useEffect(() => {
-    if (!isOpen || tab !== "signup" || !turnstileReady || !turnstileSiteKey || !turnstileContainerRef.current || !window.turnstile) {
-      return;
-    }
-
-    if (turnstileWidgetIdRef.current) {
-      return;
-    }
-
-    turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
-      sitekey: turnstileSiteKey,
-      action: "signup",
-      theme: "light",
-      callback: (token) => {
-        setTurnstileToken(token);
-        setError((current) => (current === "please complete verification" ? null : current));
-      },
-      "expired-callback": () => {
-        setTurnstileToken("");
-      },
-      "error-callback": () => {
-        setTurnstileToken("");
-      },
-    });
-  }, [isOpen, tab, turnstileReady, turnstileSiteKey]);
 
   if (!isOpen) {
     return null;
@@ -113,10 +62,8 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
     setLoading(false);
 
     if (!response.ok || !payload?.user) {
-      if (window.turnstile && turnstileWidgetIdRef.current) {
-        window.turnstile.reset(turnstileWidgetIdRef.current);
-      }
       setTurnstileToken("");
+      setTurnstileResetKey((current) => current + 1);
       setError(payload?.error ?? "signup failed");
       return;
     }
@@ -161,11 +108,6 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-sm">
-      <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-        strategy="afterInteractive"
-        onLoad={() => setTurnstileReady(true)}
-      />
       <div className="w-full max-w-xl rounded-[2rem] border border-[--line] bg-[--card] p-6 shadow-[0_32px_80px_rgba(15,23,42,0.28)]">
         <div className="mb-6 flex items-center justify-between">
           <div>
@@ -224,7 +166,14 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
             </p>
             {turnstileSiteKey ? (
               <div className="rounded-[1.5rem] border border-[--line] bg-white/90 p-4">
-                <div ref={turnstileContainerRef} />
+                <TurnstileWidget
+                  action="signup"
+                  resetKey={turnstileResetKey}
+                  onTokenChange={(token) => {
+                    setTurnstileToken(token);
+                    setError((current) => (current === "please complete verification" ? null : current));
+                  }}
+                />
               </div>
             ) : (
               <p className="text-sm font-medium text-rose-700">signup verification is not configured</p>

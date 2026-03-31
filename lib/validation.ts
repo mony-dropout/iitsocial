@@ -28,6 +28,7 @@ export const commentSchema = z
     parentId: z.string().min(1).optional().nullable(),
     body: z.string().max(COMMENT_MAX_LENGTH).transform((value) => value.trim()),
     imageCount: z.number().int().min(0).max(COMMENT_IMAGE_LIMIT),
+    turnstileToken: z.string().min(1, "please complete verification"),
   })
   .superRefine((value, ctx) => {
     if (!value.body && value.imageCount === 0) {
@@ -42,12 +43,14 @@ export const commentSchema = z
 export const profileImageUploadSchema = z.object({
   studentId: z.string().min(1),
   imageCount: z.number().int().min(1).max(PROFILE_UPLOAD_LIMIT),
+  turnstileToken: z.string().min(1, "please complete verification"),
 });
 
 export const relationSchema = z.object({
   studentId: z.string().min(1),
   targetStudentId: z.string().min(1),
   relationType: z.nativeEnum(ProfileRelationType),
+  turnstileToken: z.string().min(1, "please complete verification"),
 });
 
 export function validateFiles(files: File[], maxFiles: number) {

@@ -2,6 +2,7 @@
 
 import { useAppShell } from "@/components/providers";
 import { StudentPickerModal } from "@/components/student-picker-modal";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { COMMENT_IMAGE_LIMIT, RELATION_LABELS } from "@/lib/constants";
 import type { CommentSummary, ImageSummary, RelationSummary, StudentSummary } from "@/lib/types";
 import { formatRelativeTime, getUsernameAccent } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { ProfileRelationType } from "@prisma/client";
 import { ChevronLeft, ChevronRight, ImagePlus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 type FilterOptions = {
   years: number[];
@@ -24,6 +25,8 @@ type StudentProfileClientProps = {
   relations: Record<ProfileRelationType, RelationSummary[]>;
   filterOptions: FilterOptions;
 };
+
+type WriteVerificationAction = "comment" | "reply" | "relation" | "profile_image";
 
 function UsernamePill({ username }: { username: string }) {
   const accent = getUsernameAccent(username);
@@ -145,6 +148,79 @@ function CommentNode({
   );
 }
 
+function WriteVerificationModal({
+  isOpen,
+  action,
+  onClose,
+  onVerify,
+}: {
+  isOpen: boolean;
+  action: WriteVerificationAction | null;
+  onClose: () => void;
+  onVerify: (token: string) => void;
+}) {
+  const [token, setToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+  useEffect(() => {
+    setToken("");
+    setResetKey((current) => current + 1);
+  }, [action, isOpen]);
+
+  if (!isOpen || !action) {
+    return null;
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-[2rem] border border-[--line] bg-[--card] p-6 shadow-[0_32px_80px_rgba(15,23,42,0.28)]">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[--muted]">IITSocial</p>
+            <h2 className="font-display text-3xl text-[--foreground]">verify to continue</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-[--line] px-3 py-1 text-sm font-semibold text-[--muted] transition hover:border-[--gold] hover:text-[--foreground]"
+          >
+            X
+          </button>
+        </div>
+
+        <p className="mt-4 text-sm leading-6 text-[--muted]">
+          complete verification before posting, uploading images, or adding a name.
+        </p>
+
+        <div className="mt-5 rounded-[1.5rem] border border-[--line] bg-white/90 p-4">
+          <TurnstileWidget action={action} resetKey={`${action}-${resetKey}`} onTokenChange={setToken} />
+        </div>
+
+        {!siteKey ? <p className="mt-4 text-sm font-medium text-rose-700">verification is not configured</p> : null}
+
+        <div className="mt-5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onVerify(token)}
+            disabled={!token || !siteKey}
+            className="rounded-full border border-[--gold] bg-[--gold] px-5 py-2.5 text-sm font-semibold text-black shadow-[0_12px_24px_rgba(201,168,94,0.24)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            continue
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-[--line] px-5 py-2.5 text-sm font-semibold text-[--muted]"
+          >
+            cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function StudentProfileClient({
   student,
   comments,
@@ -163,7 +239,12 @@ export function StudentProfileClient({
   const [pickerRelationType, setPickerRelationType] = useState<ProfileRelationType | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [writeVerificationAction, setWriteVerificationAction] = useState<WriteVerificationAction | null>(null);
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const writeVerificationResolverRef = useRef<{
+    resolve: (token: string) => void;
+    reject: (error: Error) => void;
+  } | null>(null);
 
   const galleryImage = galleryImages[currentImageIndex] ?? null;
 
@@ -185,9 +266,21 @@ export function StudentProfileClient({
     });
   }
 
+  async function requestWriteVerification(action: WriteVerificationAction) {
+    return new Promise<string>((resolve, reject) => {
+      writeVerificationResolverRef.current = { resolve, reject };
+      setWriteVerificationAction(action);
+    });
+  }
+
   async function submitComment(parentId: string | null, formData: FormData) {
     const allowed = await ensureAuth();
     if (!allowed) {
+      return;
+    }
+
+    const turnstileToken = await requestWriteVerification(parentId ? "reply" : "comment").catch(() => null);
+    if (!turnstileToken) {
       return;
     }
 
@@ -196,6 +289,7 @@ export function StudentProfileClient({
     if (parentId) {
       formData.set("parentId", parentId);
     }
+    formData.set("turnstileToken", turnstileToken);
 
     const response = await fetch("/api/comments", {
       method: "POST",
@@ -239,6 +333,11 @@ export function StudentProfileClient({
       return;
     }
 
+    const turnstileToken = await requestWriteVerification("relation").catch(() => null);
+    if (!turnstileToken) {
+      return;
+    }
+
     setError(null);
     const response = await fetch("/api/relations", {
       method: "POST",
@@ -249,6 +348,7 @@ export function StudentProfileClient({
         studentId: student.id,
         targetStudentId: target.id,
         relationType: pickerRelationType,
+        turnstileToken,
       }),
     });
 
@@ -276,8 +376,15 @@ export function StudentProfileClient({
       return;
     }
 
+    const turnstileToken = await requestWriteVerification("profile_image").catch(() => null);
+    if (!turnstileToken) {
+      event.target.value = "";
+      return;
+    }
+
     const formData = new FormData();
     formData.set("studentId", student.id);
+    formData.set("turnstileToken", turnstileToken);
     for (const file of files) {
       formData.append("images", file);
     }
@@ -489,6 +596,20 @@ export function StudentProfileClient({
         filterOptions={filterOptions}
         onClose={() => setPickerRelationType(null)}
         onPick={handlePickStudent}
+      />
+      <WriteVerificationModal
+        isOpen={Boolean(writeVerificationAction)}
+        action={writeVerificationAction}
+        onClose={() => {
+          setWriteVerificationAction(null);
+          writeVerificationResolverRef.current?.reject(new Error("verification cancelled"));
+          writeVerificationResolverRef.current = null;
+        }}
+        onVerify={(token) => {
+          setWriteVerificationAction(null);
+          writeVerificationResolverRef.current?.resolve(token);
+          writeVerificationResolverRef.current = null;
+        }}
       />
     </>
   );

@@ -77,3 +77,7 @@ export async function verifyTurnstileToken(input: {
 
   return { ok: true as const };
 }
+
+export function getRequestRemoteIp(request: Request) {
+  return request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+}
