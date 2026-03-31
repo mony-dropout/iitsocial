@@ -14,6 +14,7 @@ export const signupSchema = z.object({
     .string()
     .min(PASSWORD_MIN_LENGTH, `password must be at least ${PASSWORD_MIN_LENGTH} characters long`)
     .max(200),
+  turnstileToken: z.string().min(1, "please complete verification"),
 });
 
 export const loginSchema = z.object({

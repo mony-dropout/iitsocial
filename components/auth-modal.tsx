@@ -1,7 +1,28 @@
 "use client";
 
 import { PASSWORD_MIN_LENGTH } from "@/lib/constants";
-import { useState } from "react";
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          action?: string;
+          theme?: "light" | "dark" | "auto";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        },
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
 
 type AuthModalProps = {
   isOpen: boolean;
@@ -13,11 +34,52 @@ type AuthModalProps = {
 };
 
 export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onSuccess }: AuthModalProps) {
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
   const [signupPassword, setSignupPassword] = useState("");
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || tab !== "signup") {
+      setTurnstileToken("");
+      if (window.turnstile && turnstileWidgetIdRef.current) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    }
+  }, [isOpen, tab]);
+
+  useEffect(() => {
+    if (!isOpen || tab !== "signup" || !turnstileReady || !turnstileSiteKey || !turnstileContainerRef.current || !window.turnstile) {
+      return;
+    }
+
+    if (turnstileWidgetIdRef.current) {
+      return;
+    }
+
+    turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+      sitekey: turnstileSiteKey,
+      action: "signup",
+      theme: "light",
+      callback: (token) => {
+        setTurnstileToken(token);
+        setError((current) => (current === "please complete verification" ? null : current));
+      },
+      "expired-callback": () => {
+        setTurnstileToken("");
+      },
+      "error-callback": () => {
+        setTurnstileToken("");
+      },
+    });
+  }, [isOpen, tab, turnstileReady, turnstileSiteKey]);
 
   if (!isOpen) {
     return null;
@@ -25,6 +87,11 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
 
   async function handleSignup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!turnstileToken) {
+      setError("please complete verification");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -35,6 +102,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
       },
       body: JSON.stringify({
         password: signupPassword,
+        turnstileToken,
       }),
     });
 
@@ -45,11 +113,16 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
     setLoading(false);
 
     if (!response.ok || !payload?.user) {
+      if (window.turnstile && turnstileWidgetIdRef.current) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+      }
+      setTurnstileToken("");
       setError(payload?.error ?? "signup failed");
       return;
     }
 
     setSignupPassword("");
+    setTurnstileToken("");
     setError(null);
     onSuccess(payload);
   }
@@ -88,6 +161,11 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 backdrop-blur-sm">
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        strategy="afterInteractive"
+        onLoad={() => setTurnstileReady(true)}
+      />
       <div className="w-full max-w-xl rounded-[2rem] border border-[--line] bg-[--card] p-6 shadow-[0_32px_80px_rgba(15,23,42,0.28)]">
         <div className="mb-6 flex items-center justify-between">
           <div>
@@ -144,10 +222,17 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
               this is a complely anonymous platform, so please remember your password, cos in case you forget, you wont
               be able to access this account and will just have to make a new one
             </p>
+            {turnstileSiteKey ? (
+              <div className="rounded-[1.5rem] border border-[--line] bg-white/90 p-4">
+                <div ref={turnstileContainerRef} />
+              </div>
+            ) : (
+              <p className="text-sm font-medium text-rose-700">signup verification is not configured</p>
+            )}
             {error ? <p className="text-sm font-medium text-rose-700">{error}</p> : null}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !turnstileToken || !turnstileSiteKey}
               className="w-full rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)] transition hover:bg-[#d8b46a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "creating..." : "create anonymous account"}
