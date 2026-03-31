@@ -70,6 +70,14 @@ export type FeedItem = {
     | null;
 };
 
+export type FeedPage = {
+  items: FeedItem[];
+  page: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  feedType: "full" | "comments";
+};
+
 export type NotificationSummary = {
   id: string;
   isRead: boolean;

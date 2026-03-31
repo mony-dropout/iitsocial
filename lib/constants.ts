@@ -7,7 +7,7 @@ export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 2200;
 export const SESSION_COOKIE_NAME = "iitsocial_session";
 export const SESSION_DURATION_DAYS = 180;
-export const HOME_FEED_LIMIT = 120;
+export const HOME_FEED_PAGE_SIZE = 24;
 
 export const RELATION_LABELS = {
   HAS_DATED: "has dated",

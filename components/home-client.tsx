@@ -1,11 +1,12 @@
 "use client";
 
 import { HOME_EMPTY_TEXT, RELATION_LABELS } from "@/lib/constants";
-import type { FeedItem } from "@/lib/types";
+import type { FeedItem, FeedPage } from "@/lib/types";
 import { formatRelativeTime, ordinal } from "@/lib/utils";
 import { Filter, Flame, Search, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 
 type FilterOptions = {
@@ -120,10 +121,14 @@ function matchesSelection(item: FeedItem, selection: SelectionState) {
   return yearMatch && hostelMatch && branchMatch;
 }
 
-export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOptions: FilterOptions }) {
+export function HomeClient({ feedPage, filterOptions }: { feedPage: FeedPage; filterOptions: FilterOptions }) {
   const [selection, setSelection] = useState<SelectionState>({ year: [], hostel: [], branch: [] });
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [feedType, setFeedType] = useState<"full" | "comments">("full");
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const feed = feedPage.items;
+  const feedType = feedPage.feedType;
 
   const normalizedOptions = useMemo(
     () => ({
@@ -147,6 +152,29 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
       return true;
     });
   }, [feed, selection, feedType]);
+
+  function buildFeedHref(nextPage: number, nextFeedType: "full" | "comments" = feedType) {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (nextPage > 1) {
+      params.set("page", String(nextPage));
+    } else {
+      params.delete("page");
+    }
+
+    if (nextFeedType === "comments") {
+      params.set("feedType", "comments");
+    } else {
+      params.delete("feedType");
+    }
+
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }
+
+  function handleFeedTypeChange(nextFeedType: "full" | "comments") {
+    router.push(buildFeedHref(1, nextFeedType));
+  }
 
   return (
     <section className="mx-auto flex w-full max-w-[1600px] flex-1 gap-8 px-4 pb-10 pt-6 lg:h-[calc(100vh-81px)] lg:overflow-hidden lg:px-8">
@@ -203,7 +231,7 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[--muted]">feed type</span>
                 <select
                   value={feedType}
-                  onChange={(event) => setFeedType(event.target.value === "comments" ? "comments" : "full")}
+                  onChange={(event) => handleFeedTypeChange(event.target.value === "comments" ? "comments" : "full")}
                   className="mt-1 bg-transparent text-sm font-medium text-[--foreground] outline-none"
                 >
                   <option value="comments">cmnts only</option>
@@ -306,6 +334,36 @@ export function HomeClient({ feed, filterOptions }: { feed: FeedItem[]; filterOp
             ) : (
               <div className="rounded-[2rem] border border-[--line] bg-white/90 p-8 text-base leading-7 text-[--muted]">
                 {HOME_EMPTY_TEXT}
+              </div>
+            )}
+
+            {(feedPage.hasPreviousPage || feedPage.hasNextPage) && (
+              <div className="flex items-center justify-center gap-3 pt-2">
+                {feedPage.hasPreviousPage ? (
+                  <Link
+                    href={buildFeedHref(feedPage.page - 1)}
+                    className="rounded-md border border-[--line] bg-white/90 px-3 py-2 text-sm font-semibold text-[--foreground] transition hover:border-[--gold]"
+                  >
+                    prev
+                  </Link>
+                ) : (
+                  <span className="rounded-md border border-[--line] bg-white/60 px-3 py-2 text-sm font-semibold text-[--muted] opacity-60">
+                    prev
+                  </span>
+                )}
+
+                {feedPage.hasNextPage ? (
+                  <Link
+                    href={buildFeedHref(feedPage.page + 1)}
+                    className="rounded-md border border-[--line] bg-white/90 px-3 py-2 text-sm font-semibold text-[--foreground] transition hover:border-[--gold]"
+                  >
+                    next
+                  </Link>
+                ) : (
+                  <span className="rounded-md border border-[--line] bg-white/60 px-3 py-2 text-sm font-semibold text-[--muted] opacity-60">
+                    next
+                  </span>
+                )}
               </div>
             )}
           </div>

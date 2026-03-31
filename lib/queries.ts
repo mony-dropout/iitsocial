@@ -1,6 +1,6 @@
-import { CURRENT_ACADEMIC_YEAR, HOME_FEED_LIMIT } from "@/lib/constants";
+import { CURRENT_ACADEMIC_YEAR, HOME_FEED_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
-import type { CommentSummary, FeedItem, ImageSummary, NotificationSummary, RelationSummary, StudentSummary } from "@/lib/types";
+import type { CommentSummary, FeedItem, FeedPage, ImageSummary, NotificationSummary, RelationSummary, StudentSummary } from "@/lib/types";
 import { getYearLabel, getYearNumber, normalizeSearchText, uploadUrl } from "@/lib/utils";
 import { Prisma, ProfileRelationType } from "@prisma/client";
 
@@ -209,10 +209,21 @@ function buildCommentTree(
   return roots;
 }
 
-export async function getHomeFeed() {
+export async function getHomeFeed(input?: { page?: number; feedType?: "full" | "comments" }): Promise<FeedPage> {
+  const page = Number.isInteger(input?.page) && (input?.page ?? 0) > 0 ? (input?.page as number) : 1;
+  const feedType = input?.feedType === "comments" ? "comments" : "full";
   const interactions = await prisma.interaction.findMany({
+    where:
+      feedType === "comments"
+        ? {
+            type: {
+              in: ["COMMENT", "REPLY"],
+            },
+          }
+        : undefined,
     orderBy: { createdAt: "desc" },
-    take: HOME_FEED_LIMIT,
+    skip: (page - 1) * HOME_FEED_PAGE_SIZE,
+    take: HOME_FEED_PAGE_SIZE + 1,
     include: {
       student: true,
       comment: {
@@ -255,7 +266,11 @@ export async function getHomeFeed() {
     },
   });
 
-  return interactions.map<FeedItem>((interaction) => {
+  const hasNextPage = interactions.length > HOME_FEED_PAGE_SIZE;
+  const visibleInteractions = hasNextPage ? interactions.slice(0, HOME_FEED_PAGE_SIZE) : interactions;
+
+  return {
+    items: visibleInteractions.map<FeedItem>((interaction) => {
     const student = toStudentSummary(interaction.student);
     const href =
       interaction.commentId && interaction.comment
@@ -308,8 +323,13 @@ export async function getHomeFeed() {
             target: toStudentSummary(interaction.profileRelation.targetStudent),
           }
         : null,
-    };
-  });
+      };
+    }),
+    page,
+    hasNextPage,
+    hasPreviousPage: page > 1,
+    feedType,
+  };
 }
 
 export async function getTrendingProfiles(filters: FilterInput) {
