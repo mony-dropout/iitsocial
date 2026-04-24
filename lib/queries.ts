@@ -1,4 +1,4 @@
-import { CURRENT_ACADEMIC_YEAR, HOME_FEED_PAGE_SIZE } from "@/lib/constants";
+import { CURRENT_ACADEMIC_YEAR, HIDDEN_FEED_USERNAMES, HOME_FEED_PAGE_SIZE } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import type { CommentSummary, FeedItem, FeedPage, ImageSummary, NotificationSummary, RelationSummary, StudentSummary } from "@/lib/types";
 import { getYearLabel, getYearNumber, normalizeSearchText, uploadUrl } from "@/lib/utils";
@@ -213,14 +213,30 @@ export async function getHomeFeed(input?: { page?: number; feedType?: "full" | "
   const page = Number.isInteger(input?.page) && (input?.page ?? 0) > 0 ? (input?.page as number) : 1;
   const feedType = input?.feedType === "comments" ? "comments" : "full";
   const interactions = await prisma.interaction.findMany({
-    where:
-      feedType === "comments"
+    where: {
+      ...(feedType === "comments"
         ? {
             type: {
               in: ["COMMENT", "REPLY"],
             },
           }
-        : undefined,
+        : {}),
+      ...(HIDDEN_FEED_USERNAMES.length
+        ? {
+            NOT: {
+              comment: {
+                is: {
+                  user: {
+                    username: {
+                      in: HIDDEN_FEED_USERNAMES,
+                    },
+                  },
+                },
+              },
+            },
+          }
+        : {}),
+    },
     orderBy: { createdAt: "desc" },
     skip: (page - 1) * HOME_FEED_PAGE_SIZE,
     take: HOME_FEED_PAGE_SIZE + 1,
@@ -298,7 +314,7 @@ export async function getHomeFeed(input?: { page?: number; feedType?: "full" | "
               body: interaction.comment.parent.body,
               user: interaction.comment.parent.user,
             },
-          ]
+          ].filter((item) => !HIDDEN_FEED_USERNAMES.includes(item.user.username))
         : [];
 
     return {

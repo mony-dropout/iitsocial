@@ -20,6 +20,7 @@ export const signupSchema = z.object({
 export const loginSchema = z.object({
   username: z.string().trim().regex(/^user\d+$/, "enter a valid username like user124"),
   password: z.string().min(1, "password is required"),
+  turnstileToken: z.string().min(1, "please complete verification"),
 });
 
 export const commentSchema = z

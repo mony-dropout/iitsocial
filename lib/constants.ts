@@ -18,3 +18,5 @@ export const RELATION_LABELS = {
 
 export const HOME_EMPTY_TEXT =
   "this is it for yuor filters, write some cool drama or adjust filters to see more posts. ";
+
+export const HIDDEN_FEED_USERNAMES = ["user764"];

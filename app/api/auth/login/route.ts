@@ -1,5 +1,6 @@
 import { createSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { getRequestRemoteIp, verifyTurnstileToken } from "@/lib/turnstile";
 import { loginSchema } from "@/lib/validation";
 import bcrypt from "bcrypt";
 import { NextResponse } from "next/server";
@@ -10,6 +11,16 @@ export async function POST(request: Request) {
 
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "invalid login payload" }, { status: 400 });
+  }
+
+  const verification = await verifyTurnstileToken({
+    token: parsed.data.turnstileToken,
+    remoteIp: getRequestRemoteIp(request),
+    expectedAction: "login",
+  });
+
+  if (!verification.ok) {
+    return NextResponse.json({ error: verification.error }, { status: 400 });
   }
 
   const user = await prisma.anonymousUser.findUnique({

@@ -20,13 +20,19 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
   const [loginPassword, setLoginPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [signupTurnstileToken, setSignupTurnstileToken] = useState("");
+  const [signupTurnstileResetKey, setSignupTurnstileResetKey] = useState(0);
+  const [loginTurnstileToken, setLoginTurnstileToken] = useState("");
+  const [loginTurnstileResetKey, setLoginTurnstileResetKey] = useState(0);
 
   useEffect(() => {
     if (!isOpen || tab !== "signup") {
-      setTurnstileToken("");
-      setTurnstileResetKey((current) => current + 1);
+      setSignupTurnstileToken("");
+      setSignupTurnstileResetKey((current) => current + 1);
+    }
+    if (!isOpen || tab !== "login") {
+      setLoginTurnstileToken("");
+      setLoginTurnstileResetKey((current) => current + 1);
     }
   }, [isOpen, tab]);
 
@@ -36,7 +42,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
 
   async function handleSignup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!turnstileToken) {
+    if (!signupTurnstileToken) {
       setError("please complete verification");
       return;
     }
@@ -51,7 +57,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
       },
       body: JSON.stringify({
         password: signupPassword,
-        turnstileToken,
+        turnstileToken: signupTurnstileToken,
       }),
     });
 
@@ -62,20 +68,25 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
     setLoading(false);
 
     if (!response.ok || !payload?.user) {
-      setTurnstileToken("");
-      setTurnstileResetKey((current) => current + 1);
+      setSignupTurnstileToken("");
+      setSignupTurnstileResetKey((current) => current + 1);
       setError(payload?.error ?? "signup failed");
       return;
     }
 
     setSignupPassword("");
-    setTurnstileToken("");
+    setSignupTurnstileToken("");
     setError(null);
     onSuccess(payload);
   }
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!loginTurnstileToken) {
+      setError("please complete verification");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -87,6 +98,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
       body: JSON.stringify({
         username: loginUsername,
         password: loginPassword,
+        turnstileToken: loginTurnstileToken,
       }),
     });
 
@@ -97,11 +109,14 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
     setLoading(false);
 
     if (!response.ok || !payload?.user) {
+      setLoginTurnstileToken("");
+      setLoginTurnstileResetKey((current) => current + 1);
       setError(payload?.error ?? "login failed");
       return;
     }
 
     setLoginPassword("");
+    setLoginTurnstileToken("");
     setError(null);
     onSuccess(payload);
   }
@@ -168,9 +183,9 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
               <div className="rounded-[1.5rem] border border-[--line] bg-white/90 p-4">
                 <TurnstileWidget
                   action="signup"
-                  resetKey={turnstileResetKey}
+                  resetKey={signupTurnstileResetKey}
                   onTokenChange={(token) => {
-                    setTurnstileToken(token);
+                    setSignupTurnstileToken(token);
                     setError((current) => (current === "please complete verification" ? null : current));
                   }}
                 />
@@ -181,7 +196,7 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
             {error ? <p className="text-sm font-medium text-rose-700">{error}</p> : null}
             <button
               type="submit"
-              disabled={loading || !turnstileToken || !turnstileSiteKey}
+              disabled={loading || !signupTurnstileToken || !turnstileSiteKey}
               className="w-full rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)] transition hover:bg-[#d8b46a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "creating..." : "create anonymous account"}
@@ -209,10 +224,24 @@ export function AuthModal({ isOpen, tab, nextUsername, onClose, onTabChange, onS
                 placeholder="enter password"
               />
             </label>
+            {turnstileSiteKey ? (
+              <div className="rounded-[1.5rem] border border-[--line] bg-white/90 p-4">
+                <TurnstileWidget
+                  action="login"
+                  resetKey={loginTurnstileResetKey}
+                  onTokenChange={(token) => {
+                    setLoginTurnstileToken(token);
+                    setError((current) => (current === "please complete verification" ? null : current));
+                  }}
+                />
+              </div>
+            ) : (
+              <p className="text-sm font-medium text-rose-700">login verification is not configured</p>
+            )}
             {error ? <p className="text-sm font-medium text-rose-700">{error}</p> : null}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !loginTurnstileToken || !turnstileSiteKey}
               className="w-full rounded-[1.25rem] border border-[--gold] bg-[--gold] px-4 py-3 text-sm font-semibold uppercase tracking-[0.18em] text-black shadow-[0_14px_28px_rgba(201,168,94,0.24)] transition hover:bg-[#d8b46a] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "logging in..." : "login"}
